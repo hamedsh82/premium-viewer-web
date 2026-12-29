@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="app-version" content="">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-DgMFO4QE+qqf2xNgeNb5gMKG6BtiiQFniYj21c88yME='; worker-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://kroki.io https://www.plantuml.com https://mermaid.ink https://paulrosen.github.io; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; font-src 'self' data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; media-src 'self' blob: data:; manifest-src 'self'; upgrade-insecure-requests">
+
+    <!-- PWA Web Manifest -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="پریمیوم ویور | ویرایش و پیش‌نمایش مارک‌داون">
+    <meta name="description" content="نمایشگر فارسی مارک‌داون با پیش‌نمایش زنده، پیوست فایل و مدیریت اسناد اشتراکی">
+    <meta name="keywords" content="ویرایشگر مارک‌داون، پریمیوم ویور، پیش‌نمایش فارسی، مدیریت سند">
+    <meta name="author" content="ThisIs-Developer">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="language" content="fa">
+    <meta name="distribution" content="global">
+    <meta name="rating" content="general">
+    <meta name="application-name" content="پریمیوم ویور">
+    <meta name="theme-color" content="#195fee">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="پریمیوم ویور | ویرایش و پیش‌نمایش مارک‌داون">
+    <meta property="og:description" content="نمایشگر فارسی مارک‌داون با پیش‌نمایش زنده، پیوست فایل و مدیریت اسناد اشتراکی">
+    <meta property="og:site_name" content="پریمیوم ویور">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:title" content="پریمیوم ویور | ویرایش و پیش‌نمایش مارک‌داون">
+    <meta property="twitter:description" content="نمایشگر فارسی مارک‌داون با پیش‌نمایش زنده، پیوست فایل و مدیریت اسناد اشتراکی">
+
+    <!-- JSON-LD Structured Data Schema for Search Rich Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Premium Viewer",
+      "description": "ویرایشگر فارسی مارک‌داون با پیش‌نمایش، نمودار و خروجی پی‌دی‌اف",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "All",
+      "browserRequirements": "مرورگر سازگار با اچ‌تی‌ام‌ال ۵",
+      "softwareVersion": "3.2.9",
+      "featureList": [
+        "ویرایش مارک‌داون در مرورگر",
+        "پیش‌نمایش زنده",
+        "نمایش فرمول‌های ریاضی",
+        "رسم نمودار",
+        "خروجی سند و تصویر"
+      ],
+      "author": {
+        "@type": "Organization",
+        "name": "ThisIs-Developer"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0.00",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <title>پریمیوم ویور | ویرایش و پیش‌نمایش مارک‌داون</title>
+    <link href="assets/favicon.svg" rel="icon" type="image/svg+xml">
+    <!-- Libraries self-hosted locally (vendor/) for reliable loading on Iran-based hosts where CDNs are blocked -->
+    <link rel="stylesheet" href="vendor/bootstrap/bootstrap.min.css">
+    <link rel="stylesheet" href="vendor/github-markdown/github-markdown.min.css">
+    <script defer src="assets/viewer-toast.js?v=3.2.9"></script>
+    <link rel="preload" href="assets/fonts/Estedad.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/brand.css?v=3.2.9">
+    <link rel="stylesheet" href="assets/icons.css?v=3.2.9">
+    <script src="assets/boot.js?v=3.2.9"></script>
+    <script defer src="assets/reader.js?v=3.2.9"></script>
+    <script src="app-config.js?v=3.2.9"></script>
+    <noscript><link rel="stylesheet" href="styles.css"></noscript>
+
+    <!-- Loading order optimized - ensure libraries are loaded asynchronously using defer -->
+    <script src="vendor/marked/marked.min.js" defer></script>
+    <script src="vendor/highlight/highlight.min.js" defer></script>
+    <script src="vendor/highlight/powershell.min.js" defer></script>
+    <script src="vendor/dompurify/purify.min.js" defer></script>
+    <script src="vendor/filesaver/FileSaver.min.js" defer></script>
+    <!-- PERF-002: MathJax, Mermaid, JoyPixels, jsPDF, html2canvas, pako are now lazy-loaded by script.js on first use -->
+    <script src="vendor/js-yaml/js-yaml.min.js" defer></script>
+</head>
+<body>
+    <dialog id="access-dialog" dir="rtl" aria-labelledby="gate-title">
+        <img src="assets/premium.webp" width="56" height="56" alt="">
+        <h2 id="gate-title"></h2><p></p>
+        <div class="board-clock" role="timer" aria-labelledby="gate-title" hidden>
+          <span><b></b>روز</span><span><b></b>ساعت</span>
+          <span><b></b>دقیقه</span><span><b></b>ثانیه</span>
+        </div><form>
+        <div dir="ltr"><input type="text" required inputmode="numeric" maxlength="1" autocomplete="off" aria-label="رقم ۱"><input type="text" required inputmode="numeric" maxlength="1" autocomplete="off" aria-label="رقم ۲"><input type="text" required inputmode="numeric" maxlength="1" autocomplete="off" aria-label="رقم ۳"><input type="text" required inputmode="numeric" maxlength="1" autocomplete="off" aria-label="رقم ۴"></div>
+        <button>نمایش سند</button></form></dialog>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="container-fluid d-flex justify-content-between align-items-center header-container">
+                <!-- Left section: Logo, GitHub, Stats -->
+                <div class="d-flex align-items-center header-left">
+                    <img class="viewer-logo" src="assets/premium.webp" width="40" height="40" alt="">
+                    <h1 class="h4 mb-0 me-2">پریمیوم ویور</h1>
+
+                    <div id="stats-container" class="stats-container d-flex align-items-center d-none d-md-flex">
+                        <div class="stat-item me-3">
+                            <i class="bi bi-clock me-1"></i> <span id="reading-time">0</span> <span id="lbl-min-read">دقیقه مطالعه</span>
+                        </div>
+                        <div class="stat-item me-3">
+                            <i class="bi bi-text-paragraph me-1"></i> <span id="word-count">0</span> <span id="lbl-words">واژه</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="bi bi-fonts me-1"></i> <span id="char-count">0</span> <span id="lbl-chars">نویسه</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reader-tools"><button id="reader-theme" type="button"></button>
+                <button id="refresh-view" hidden><i class="bi bi-arrow-clockwise"></i>رفرش محتوا</button></div>
+                <!-- Right section: Toolbar -->
+                <div class="toolbar d-none d-md-flex header-right">
+                    <div class="toolbar-group view-toolbar" role="group" aria-label="حالت نمایش">
+                        <button class="tool-button view-toggle-btn" data-view-mode="editor" aria-pressed="false" title="فقط ویرایشگر" aria-label="فقط ویرایشگر">
+                            <i class="bi bi-file-text"></i>
+                        </button>
+                        <button class="tool-button view-toggle-btn is-active" data-view-mode="split" aria-pressed="true" title="نمایش هم‌زمان" aria-label="نمایش هم‌زمان">
+                            <i class="bi bi-layout-split"></i>
+                        </button>
+                        <button class="tool-button view-toggle-btn" data-view-mode="preview" aria-pressed="false" title="فقط پیش‌نمایش" aria-label="فقط پیش‌نمایش">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <span class="toolbar-divider" aria-hidden="true"></span>
+                    <button id="toggle-sync" class="tool-button sync-enabled sync-active" title="همگام‌سازی پیمایش">
+                        <i class="bi bi-link"></i> <span class="btn-text">همگام‌سازی خاموش</span>
+                    </button>
+                    <div class="dropdown">
+                        <button class="tool-button dropdown-toggle" type="button" id="importDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="ورود مارک‌داون">
+                            <i class="bi bi-upload"></i> <span class="btn-text">ورود فایل</span>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="importDropdown">
+                            <li><a class="dropdown-item" href="#" id="import-from-file"><i class="bi bi-upload me-2"></i>از دستگاه</a></li>
+                            <li><a class="dropdown-item" href="#" id="import-from-github"><i class="bi bi-github me-2"></i>از گیت‌هاب</a></li>
+                        </ul>
+                    </div>
+                    <input type="file" id="file-input" class="file-input" accept=".md,.markdown,text/markdown">
+                    
+                    <div class="dropdown">
+                        <button class="tool-button dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="خروجی مارک‌داون">
+                            <i class="bi bi-download"></i> <span class="btn-text">خروجی</span>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                            <li><a class="dropdown-item" href="#" id="export-md"><i class="bi bi-file-earmark-text me-2"></i>مارک‌داون</a></li>
+                            <li><a class="dropdown-item" href="#" id="export-html"><i class="bi bi-file-earmark-code me-2"></i>اچ‌تی‌ام‌ال</a></li>
+                            <li><a class="dropdown-item" href="#" id="export-pdf"><i class="bi bi-file-earmark-pdf me-2"></i>پی‌دی‌اف</a></li>
+                            <li><a class="dropdown-item" href="#" id="export-png"><i class="bi bi-file-earmark-image me-2"></i>تصویر</a></li>
+                        </ul>
+                    </div>
+                    
+                    <button id="copy-markdown-button" class="tool-button" title="کپی مارک‌داون">
+                        <i class="bi bi-clipboard"></i> <span class="btn-text">کپی</span>
+                    </button>
+                    
+                    
+                    
+                    <button id="theme-toggle" class="tool-button" title="تغییر پوسته">
+                        <i class="bi bi-moon"></i>
+                    </button>
+                </div>
+                
+                <!-- Hamburger menu for mobile -->
+                <div class="mobile-view-mode-group d-md-none" role="group" aria-label="حالت نمایش">
+                            <button class="mobile-view-mode-btn" data-mode="editor" aria-pressed="false" title="فقط ویرایشگر">
+                                <i class="bi bi-file-text"></i>
+                                <span>ویرایشگر</span>
+                            </button>
+                            <button class="mobile-view-mode-btn active" data-mode="split" aria-pressed="true" title="نمایش هم‌زمان">
+                                <i class="bi bi-layout-split"></i>
+                                <span>کنار هم</span>
+                            </button>
+                            <button class="mobile-view-mode-btn" data-mode="preview" aria-pressed="false" title="فقط پیش‌نمایش">
+                                <i class="bi bi-eye"></i>
+                                <span>پیش‌نمایش</span>
+                            </button>
+                        </div>
+
+                        <div class="mobile-menu d-md-none">
+                    <button id="mobile-menu-toggle" class="tool-button" title="فهرست">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    
+                    <div id="mobile-menu-panel" class="mobile-menu-panel">
+                        <div class="mobile-menu-header">
+                            <h2 class="h5 m-0">فهرست</h2>
+                            <button id="close-mobile-menu" class="tool-button" aria-label="بستن فهرست">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+
+                        <!-- Mobile Document Tabs Section -->
+                        <div class="mobile-tabs-section mb-3">
+                            <div class="mobile-tabs-header">
+                                <span class="mobile-tabs-label"><i class="bi bi-files me-1"></i> سندها</span>
+                                <button id="mobile-new-tab-btn" class="mobile-new-tab-btn" title="سند جدید" aria-label="سند جدید">
+                                    <i class="bi bi-plus-lg"></i>
+                                </button>
+                            </div>
+                            <div id="mobile-tab-list" class="mobile-tab-list" role="tablist" aria-label="برگه‌های سند">
+                                <!-- Dynamically populated by JavaScript -->
+                            </div>
+                            <button id="mobile-tab-reset-btn" class="tab-reset-btn mt-2 w-100" title="حذف همهٔ فایل‌ها" aria-label="حذف همهٔ فایل‌ها">
+                                <i class="bi bi-arrow-counterclockwise"></i> حذف همهٔ فایل‌ها
+                            </button>
+                        </div>
+
+                        <!-- Story 1.4: Mobile View Mode Buttons -->
+                        <div class="mobile-stats-container mb-3">
+                            <div class="stat-item mb-2">
+                                <i class="bi bi-clock me-1"></i> <span id="mobile-reading-time">0</span> <span id="lbl-mobile-min-read">دقیقه مطالعه</span>
+                            </div>
+                            <div class="stat-item mb-2">
+                                <i class="bi bi-text-paragraph me-1"></i> <span id="mobile-word-count">0</span> <span id="lbl-mobile-words">واژه</span>
+                            </div>
+                            <div class="stat-item">
+                                <i class="bi bi-fonts me-1"></i> <span id="mobile-char-count">0</span> <span id="lbl-mobile-chars">نویسه</span>
+                            </div>
+                        </div>
+
+                        <div class="mobile-menu-items">
+                            <button id="mobile-toggle-sync" class="mobile-menu-item tool-button sync-enabled sync-active" title="همگام‌سازی پیمایش">
+                                <i class="bi bi-link"></i> همگام‌سازی خاموش
+                            </button>
+                            
+                            <button id="mobile-import-button" class="mobile-menu-item" title="ورود از دستگاه">
+                                <i class="bi bi-upload me-2"></i> ورود از دستگاه
+                            </button>
+                            
+                            <button id="mobile-import-github-button" class="mobile-menu-item" title="ورود از گیت‌هاب">
+                                <i class="bi bi-github me-2"></i> ورود از گیت‌هاب
+                            </button>
+                            
+                            <button id="mobile-export-md" class="mobile-menu-item" title="خروجی مارک‌داون">
+                                <i class="bi bi-file-earmark-text me-2"></i> خروجی مارک‌داون
+                            </button>
+                            
+                            <button id="mobile-export-html" class="mobile-menu-item" title="خروجی صفحهٔ وب">
+                                <i class="bi bi-file-earmark-code me-2"></i> خروجی صفحهٔ وب
+                            </button>
+                            
+                            <button id="mobile-export-pdf" class="mobile-menu-item" title="خروجی پی‌دی‌اف">
+                                <i class="bi bi-file-earmark-pdf me-2"></i> خروجی پی‌دی‌اف
+                            </button>
+
+                            <button id="mobile-export-png" class="mobile-menu-item" title="خروجی تصویر">
+                                <i class="bi bi-file-earmark-image me-2"></i> خروجی تصویر
+                            </button>
+                            
+                            <button id="mobile-copy-markdown" class="mobile-menu-item" title="کپی مارک‌داون">
+                                <i class="bi bi-clipboard me-2"></i> کپی
+                            </button>
+                            
+                            
+                            
+                            <button id="mobile-theme-toggle" class="mobile-menu-item" title="تغییر پوسته">
+                                <i class="bi bi-moon me-2"></i> حالت تاریک
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="mobile-menu-overlay"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar" id="tab-bar">
+          <div class="tab-list" id="tab-list" role="tablist" aria-label="برگه‌های سند"></div>
+          <button class="tab-new-btn" id="tab-new-btn" title="برگهٔ جدید" aria-label="باز کردن برگهٔ جدید">
+            <i class="bi bi-plus-lg"></i> برگهٔ جدید
+          </button>
+          <button class="tab-reset-btn" id="tab-reset-btn" title="حذف همهٔ فایل‌ها" aria-label="حذف همهٔ فایل‌ها">
+            <i class="bi bi-arrow-counterclockwise"></i> بازنشانی
+          </button>
+        </div>
+
+        <!-- Markdown Formatting Toolbar -->
+        <div class="markdown-format-toolbar" id="markdown-format-toolbar" role="toolbar" aria-label="ابزارهای قالب‌بندی مارک‌داون">
+          <div class="markdown-toolbar-group">
+            <button type="button" class="markdown-tool-btn" id="attach-button" title="پیوست فایل" aria-label="پیوست فایل"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12.33 12.15-2.47 2.47a3.495 3.495 0 0 0 0 4.95 3.495 3.495 0 0 0 4.95 0l3.89-3.89a7.007 7.007 0 0 0 0-9.9 7.007 7.007 0 0 0-9.9 0l-4.24 4.24c-2.34 2.34-2.34 6.14 0 8.49"/></svg></button>
+            <input id="attach-files" type="file" hidden multiple>
+            <button type="button" class="markdown-tool-btn" data-md-action="undo" title="واگرد" aria-label="واگرد"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="redo" title="انجام دوباره" aria-label="انجام دوباره"><i class="bi bi-redo"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="clear-formatting" title="پاک کردن متن" aria-label="پاک کردن متن"><i class="bi bi-eraser"></i></button>
+          </div>
+          <div class="markdown-toolbar-group">
+            <button type="button" class="markdown-tool-btn" data-md-action="bold" title="پررنگ" aria-label="پررنگ"><i class="bi bi-type-bold"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="strike" title="خط‌خورده" aria-label="خط‌خورده"><i class="bi bi-type-strikethrough"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="italic" title="مورب" aria-label="مورب"><i class="bi bi-type-italic"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="quote" title="نقل‌قول" aria-label="نقل‌قول"><i class="bi bi-quote"></i></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="title-case" title="حرف اول بزرگ" aria-label="حرف اول بزرگ"><i class="bi bi-title-case"></i></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="uppercase" title="حروف بزرگ" aria-label="حروف بزرگ"><i class="bi bi-uppercase"></i></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="lowercase" title="حروف کوچک" aria-label="حروف کوچک"><i class="bi bi-lowercase"></i></button>
+          </div>
+          <div class="markdown-toolbar-group">
+            <button type="button" class="markdown-tool-btn" data-md-action="align-left" title="چپ‌چین" aria-label="چپ‌چین"><i class="bi bi-text-left"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="align-center" title="وسط‌چین" aria-label="وسط‌چین"><i class="bi bi-text-center"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="align-right" title="راست‌چین" aria-label="راست‌چین"><i class="bi bi-text-right"></i></button>
+            <button type="button" id="direction-toggle" class="markdown-tool-btn text-tool" title="چپ به راست" aria-label="تغییر جهت متن" aria-pressed="true">راست</button>
+          </div>
+          <div class="markdown-toolbar-group heading-group">
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="heading" data-md-level="1" title="عنوان ۱" aria-label="عنوان ۱"><i class="bi bi-heading"></i><small>۱</small></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="heading" data-md-level="2" title="عنوان ۲" aria-label="عنوان ۲"><i class="bi bi-heading"></i><small>۲</small></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="heading" data-md-level="3" title="عنوان ۳" aria-label="عنوان ۳"><i class="bi bi-heading"></i><small>۳</small></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="heading" data-md-level="4" title="عنوان ۴" aria-label="عنوان ۴"><i class="bi bi-heading"></i><small>۴</small></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="heading" data-md-level="5" title="عنوان ۵" aria-label="عنوان ۵"><i class="bi bi-heading"></i><small>۵</small></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="heading" data-md-level="6" title="عنوان ۶" aria-label="عنوان ۶"><i class="bi bi-heading"></i><small>۶</small></button>
+          </div>
+          <div class="markdown-toolbar-group">
+            <button type="button" class="markdown-tool-btn" data-md-action="unordered-list" title="فهرست نشانه‌دار" aria-label="فهرست نشانه‌دار"><i class="bi bi-list-ul"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="ordered-list" title="فهرست شماره‌دار" aria-label="فهرست شماره‌دار"><i class="bi bi-list-ol"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="horizontal-rule" title="خط جداکننده" aria-label="خط جداکننده"><i class="bi bi-dash-lg"></i></button>
+          </div>
+          <div class="markdown-toolbar-group">
+            <button type="button" class="markdown-tool-btn" data-md-action="link" title="پیوند" aria-label="پیوند"><i class="bi bi-link-45deg"></i></button>
+            <button type="button" class="markdown-tool-btn text-tool" data-md-action="reference" title="ارجاع" aria-label="ارجاع"><i class="bi bi-link-45deg"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="image" title="تصویر" aria-label="تصویر"><i class="bi bi-card-image"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="inline-code" title="کد درون‌خطی" aria-label="کد درون‌خطی"><i class="bi bi-code-slash"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="code-block" title="قطعه‌کد" aria-label="قطعه‌کد"><i class="bi bi-file-code"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="terminal-block" title="دستور خط فرمان" aria-label="دستور خط فرمان"><i class="bi bi-terminal"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="table" title="جدول" aria-label="جدول"><i class="bi bi-table"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="date-time" title="تاریخ و ساعت" aria-label="تاریخ و ساعت"><i class="bi bi-clock"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="emoji" title="کد شکلک" aria-label="کد شکلک"><i class="bi bi-emoji-smile"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="symbols" title="نمادها و نویسه‌های ویژه" aria-label="نمادها و نویسه‌های ویژه"><i class="bi bi-c-circle"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="alert" title="پیام مارک‌داون" aria-label="پیام مارک‌داون"><i class="bi bi-newspaper"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="diagram" title="درج نمودار" aria-label="درج نمودار"><i class="bi bi-diagram-3"></i></button>
+          </div>
+          <div class="markdown-toolbar-group">
+            <button type="button" class="markdown-tool-btn" data-md-action="fullscreen" title="تمام‌صفحه" aria-label="تمام‌صفحه"><i class="bi bi-arrows-fullscreen"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="find" title="جست‌وجو و جایگزینی" aria-label="جست‌وجو و جایگزینی"><i class="bi bi-search"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="help" title="راهنما" aria-label="راهنما"><i class="bi bi-question-circle"></i></button>
+            <button type="button" class="markdown-tool-btn" data-md-action="info" title="دربارهٔ پریمیوم ویور" aria-label="دربارهٔ پریمیوم ویور"><i class="bi bi-info-circle"></i></button>
+          </div>
+        </div>
+
+        <!-- Reset Confirmation Modal -->
+        <div id="reset-confirm-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="reset-modal-title" class="reset-modal-message">همهٔ فایل‌ها حذف شوند؟</p>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="reset-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn reset-modal-confirm" id="reset-modal-confirm">حذف همه</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clear Markdown Formatting Modal -->
+        <div id="clear-formatting-modal" class="reset-modal-overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="clear-formatting-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide modal-box">
+            <div class="modal-header">
+              <p id="clear-formatting-title" class="reset-modal-message">محتوای سند پاک شود؟</p>
+              <button type="button" class="modal-close-btn" id="clear-formatting-close" aria-label="بستن پنجرهٔ پاک کردن سند">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <p class="modal-subtext">متن سند جاری پاک می‌شود و خود سند باقی می‌ماند. ادامه می‌دهید؟</p>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="clear-formatting-cancel">انصراف</button>
+              <button class="reset-modal-btn reset-modal-confirm" id="clear-formatting-confirm">پاک کردن سند</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Find & Replace Floating Panel -->
+        <div id="find-replace-modal" class="find-replace-panel" role="region" aria-label="جست‌وجو و جایگزینی" style="display:none;">
+          <div class="find-replace-header" id="find-replace-drag-handle">
+            <span class="find-replace-title"><i class="bi bi-search me-1"></i> جست‌وجو و جایگزینی</span>
+            <div class="find-replace-header-actions">
+              <button type="button" class="panel-icon-btn" id="find-replace-reset" title="بازنشانی موقعیت" aria-label="بازنشانی موقعیت"><i class="bi bi-arrow-counterclockwise"></i></button>
+              <button type="button" class="panel-icon-btn" id="find-replace-dock" title="ثابت کردن پنجره" aria-label="ثابت کردن پنجره"><i class="bi bi-layout-sidebar-reverse"></i></button>
+              <button type="button" class="panel-icon-btn" id="find-replace-close-icon" aria-label="بستن جست‌وجو"><i class="bi bi-x-lg"></i></button>
+            </div>
+          </div>
+          <div class="find-replace-body">
+            <!-- Find Row -->
+            <div class="find-replace-field-row">
+              <div class="find-input-container">
+                <input type="text" id="find-replace-input" class="find-input-field" placeholder="جست‌وجو" aria-label="عبارت جست‌وجو" />
+                <div class="find-options-group">
+                  <button type="button" class="find-option-btn" id="find-case" title="حساس به بزرگی حروف" aria-label="حساس به بزرگی حروف">حروف</button>
+                  <button type="button" class="find-option-btn" id="find-word" title="واژهٔ کامل" aria-label="واژهٔ کامل">واژه</button>
+                  <button type="button" class="find-option-btn" id="find-regex" title="عبارت منظم" aria-label="عبارت منظم">.*</button>
+                  <button type="button" class="find-option-btn" id="find-sel" title="جست‌وجو در انتخاب" aria-label="جست‌وجو در انتخاب"><i class="bi bi-align-start"></i></button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Real-time Regex Error Box -->
+            <div id="find-replace-error" class="find-error-drawer" style="display:none;">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i> <span id="regex-error-msg"></span>
+            </div>
+
+            <!-- Replace Row -->
+            <div class="find-replace-field-row">
+              <div class="replace-input-container">
+                <input type="text" id="find-replace-with" class="find-input-field" placeholder="جایگزینی" aria-label="متن جایگزین" />
+                <div class="find-options-group">
+                  <button type="button" class="find-option-btn" id="replace-preserve-case" title="حفظ بزرگی حروف" aria-label="حفظ بزرگی حروف">حفظ</button>
+                  <button type="button" class="find-option-btn active" id="find-wrap" title="ادامه از ابتدا" aria-label="ادامه از ابتدا" aria-pressed="true">تکرار</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Meta Controls Row -->
+            <div class="find-replace-meta-row">
+              <span id="find-replace-count" class="find-match-count" role="status" aria-live="polite">۰ از ۰ مورد</span>
+              <div class="find-nav-group">
+                <button type="button" class="find-nav-arrow-btn" id="find-prev" title="مورد قبلی" aria-label="مورد قبلی" disabled>
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+                <button type="button" class="find-nav-arrow-btn" id="find-next" title="مورد بعدی" aria-label="مورد بعدی" disabled>
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Advanced Drawer Toggle -->
+            <div class="find-drawer-toggle-row">
+              <button type="button" class="drawer-toggle-btn" id="fr-drawer-toggle" aria-expanded="false">
+                <i class="bi bi-chevron-right me-1"></i> گزینه‌های پیشرفته
+              </button>
+            </div>
+
+            <!-- Collapsible Drawer -->
+            <div id="fr-drawer-content" class="find-replace-drawer-content" style="display:none;">
+              <div class="drawer-field">
+                <label for="find-replace-scope" class="drawer-label">محدودهٔ جست‌وجو</label>
+                <select id="find-replace-scope" class="drawer-select">
+                  <option value="entire">کل سند</option>
+                  <option value="heading">فقط عنوان‌ها</option>
+                  <option value="code">فقط قطعه‌کدها</option>
+                  <option value="latex">فقط فرمول‌ها</option>
+                  <option value="mermaid">فقط نمودارها</option>
+                  <option value="plain">فقط متن ساده</option>
+                </select>
+              </div>
+              <div class="drawer-field">
+                <label for="find-replace-history" class="drawer-label">تاریخچهٔ جست‌وجو</label>
+                <select id="find-replace-history" class="drawer-select">
+                  <option value="">جست‌وجوهای اخیر…</option>
+                </select>
+              </div>
+              <div class="drawer-field check-field">
+                <input type="checkbox" id="find-replace-diff-toggle" class="drawer-checkbox" />
+                <label for="find-replace-diff-toggle" class="drawer-label-checkbox">پیش‌نمایش تغییرات پیش از جایگزینی</label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions Footer -->
+          <div class="find-replace-actions-footer">
+            <button type="button" class="fr-action-btn" id="find-replace-current" disabled>جایگزینی</button>
+            <button type="button" class="fr-action-btn" id="find-replace-all" disabled>جایگزینی همه</button>
+            <button type="button" class="fr-action-btn secondary" id="find-replace-reset-footer" title="بازنشانی موقعیت">بازنشانی</button>
+            <button type="button" class="fr-action-btn secondary" id="find-replace-close">بستن</button>
+          </div>
+        </div>
+
+        <!-- Diff Preview Modal -->
+        <div id="find-replace-diff-modal" class="reset-modal-overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--xl modal-box">
+            <div class="modal-header">
+              <p id="diff-modal-title" class="reset-modal-message">پیش‌نمایش جایگزینی</p>
+              <button type="button" class="modal-close-btn" id="find-replace-diff-close-icon" aria-label="بستن پیش‌نمایش تغییرات">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div class="modal-body diff-preview-body">
+              <p class="modal-subtext">تغییرات را پیش از اعمال در سند بررسی کنید.</p>
+              <div class="diff-container" id="find-replace-diff-container">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="find-replace-diff-cancel">انصراف</button>
+              <button class="reset-modal-btn reset-modal-confirm" id="find-replace-diff-confirm">اعمال تغییرات</button>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- Help Modal -->
+        <div id="help-modal" class="reset-modal-overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--xl modal-box">
+            <div class="modal-header">
+              <p id="help-modal-title" class="reset-modal-message">راهنمای پریمیوم ویور</p>
+              <button type="button" class="modal-close-btn" id="help-modal-close-icon" aria-label="بستن راهنما">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div class="modal-body"><h3>کار با ویرایشگر</h3><p>برای نوشتن، نمایش یا دیدن هر دو بخش از دکمه‌های بالای صفحه استفاده کنید. در رایانه، مرز دو بخش را برای تغییر اندازه بکشید.</p>
+              <h3>فایل و پیوست</h3><p>فایل مارک‌داون را بکشید تا در برگهٔ جدید باز شود. برای ساخت دکمهٔ دانلود، فایل را با گیره پیوست کنید. سقف هر پیوست ۱۰ مگابایت است. هرکس نشانی مستقیم پیوست را داشته باشد می‌تواند آن را بگیرد.</p>
+              <h3>میان‌برها</h3><p>جست‌وجو با <kbd>Ctrl + F</kbd>، جایگزینی با <kbd>Ctrl + H</kbd> و ذخیره با <kbd>Ctrl + S</kbd> انجام می‌شود.</p>
+              <h3>ذخیرهٔ سند</h3><p>برگه‌های شخصی در همین مرورگر ذخیره می‌شوند. تغییرات سندی که با لینک ویرایش باز کرده‌اید به‌صورت خودکار برای سرور فرستاده می‌شود. مدیریت لینک‌ها در پنل مدیر است.</p></div>
+<div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="help-modal-close">بستن</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- About Markdown Modal -->
+        <div id="about-modal" class="reset-modal-overlay modal-overlay" role="dialog" aria-modal="true" aria-labelledby="about-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--xl modal-box">
+            <div class="modal-header">
+              <p id="about-modal-title" class="reset-modal-message">دربارهٔ پریمیوم ویور</p>
+              <button type="button" class="modal-close-btn" id="about-modal-close-icon" aria-label="بستن درباره">
+                <i class="bi bi-x-lg"></i>
+              </button>
+            </div>
+            <div class="modal-body"><img src="assets/premium.webp" width="64" height="64" alt=""><h3>پریمیوم ویور</h3><p>ویرایشگر فارسی مارک‌داون با پیش‌نمایش زنده، نمودار، فرمول، پیوست و خروجی سند</p><p>نسخهٔ <span id="about-version"></span> · مجوز آپاچی ۲</p><a href="https://github.com/ThisIs-Developer/Markdown-Viewer" target="_blank" rel="noopener">کد منبع پروژهٔ اصلی</a></div>
+<div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="about-modal-close">بستن</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Share Modal -->
+        <!-- Rename Modal -->
+        <div id="rename-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="rename-modal-title" class="reset-modal-message">تغییر نام فایل</p>
+            <input type="text" id="rename-modal-input" class="rename-modal-input" placeholder="نام فایل" />
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="rename-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn reset-modal-confirm" id="rename-modal-confirm">تغییر نام</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Link Modal -->
+        <div id="link-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="link-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="link-modal-title" class="reset-modal-message">درج پیوند</p>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="link-modal-url">نشانی</label>
+              <input type="url" id="link-modal-url" class="rename-modal-input" value="https://" />
+            </div>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="link-modal-text">متن پیوند</label>
+              <input type="text" id="link-modal-text" class="rename-modal-input" placeholder="عنوان پیوند" />
+            </div>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="link-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="link-modal-apply">اعمال</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reference Modal -->
+        <div id="reference-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reference-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="reference-modal-title" class="reset-modal-message">درج ارجاع</p>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="reference-modal-number">شمارهٔ ارجاع</label>
+              <input type="text" id="reference-modal-number" class="rename-modal-input" value="[1]" />
+            </div>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="reference-modal-url">نشانی پیوند</label>
+              <input type="url" id="reference-modal-url" class="rename-modal-input" value="https://" />
+            </div>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="reference-modal-title-input">عنوان</label>
+              <input type="text" id="reference-modal-title-input" class="rename-modal-input" placeholder="عنوان ارجاع" />
+            </div>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="reference-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="reference-modal-apply">درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Modal -->
+        <div id="image-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="image-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="image-modal-title" class="reset-modal-message">درج تصویر</p>
+            <div class="reset-modal-toggle-group">
+              <label class="reset-modal-option">
+                <input type="radio" name="image-source" id="image-source-upload" value="upload">
+                بارگذاری از دستگاه
+              </label>
+              <label class="reset-modal-option">
+                <input type="radio" name="image-source" id="image-source-url" value="url" checked>
+                تصویر از نشانی
+              </label>
+            </div>
+            <div id="image-upload-fields" class="reset-modal-field-group" style="display:none;">
+              <input type="file" id="image-modal-file" class="rename-modal-input" accept="image/*" />
+            </div>
+            <div id="image-url-fields" class="reset-modal-field-group">
+              <div class="reset-modal-field">
+                <label class="reset-modal-label" for="image-modal-url">نشانی تصویر</label>
+                <input type="url" id="image-modal-url" class="rename-modal-input" value="https://" />
+              </div>
+            </div>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="image-modal-alt">متن جایگزین و عنوان</label>
+              <input type="text" id="image-modal-alt" class="rename-modal-input" placeholder="توضیح تصویر" />
+            </div>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="image-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="image-modal-insert">درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table Modal -->
+        <div id="table-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="table-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="table-modal-title" class="reset-modal-message">درج جدول</p>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="table-modal-columns">تعداد ستون‌ها</label>
+              <input type="number" id="table-modal-columns" class="rename-modal-input" min="1" max="20" value="3" />
+            </div>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="table-modal-rows">تعداد ردیف‌ها</label>
+              <input type="number" id="table-modal-rows" class="rename-modal-input" min="1" max="20" value="1" />
+            </div>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="table-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="table-modal-insert">درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Emoji Modal -->
+        <div id="emoji-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="emoji-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide reset-modal-box--xl">
+            <p id="emoji-modal-title" class="reset-modal-message">شکلک‌های گیت‌هاب</p>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="emoji-modal-search">جست‌وجو</label>
+              <input type="text" id="emoji-modal-search" class="rename-modal-input" placeholder="جست‌وجوی شکلک" />
+            </div>
+            <div id="emoji-modal-grid" class="emoji-grid" role="listbox" aria-label="فهرست شکلک‌ها"></div>
+            <p id="emoji-modal-empty" class="modal-empty" style="display:none;">شکلکی پیدا نشد.</p>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="emoji-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="emoji-modal-insert">درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Symbols Modal -->
+        <div id="symbols-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="symbols-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide reset-modal-box--xl">
+            <p id="symbols-modal-title" class="reset-modal-message">نمادها و نویسه‌های ویژه</p>
+            <div class="reset-modal-field">
+              <label class="reset-modal-label" for="symbols-modal-search">جست‌وجو</label>
+              <input type="text" id="symbols-modal-search" class="rename-modal-input" placeholder="جست‌وجوی نماد" />
+            </div>
+            <div id="symbols-modal-grid" class="symbol-grid" role="listbox" aria-label="فهرست نمادها"></div>
+            <p id="symbols-modal-empty" class="modal-empty" style="display:none;">نمادی پیدا نشد.</p>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="symbols-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="symbols-modal-insert">درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Markdown Alert Modal -->
+        <div id="alert-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide">
+            <p id="alert-modal-title" class="reset-modal-message">پیام‌های مارک‌داون</p>
+            <div id="alert-modal-grid" class="alert-grid" role="listbox" aria-label="نوع پیام"></div>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="alert-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="alert-modal-insert">درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagram & Chart Modal -->
+        <div id="diagram-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="diagram-modal-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box reset-modal-box--wide reset-modal-box--xl diagram-modal-box">
+            <div class="modal-header">
+              <p id="diagram-modal-title" class="reset-modal-message">درج نمودار</p>
+              <button class="modal-close-btn" id="diagram-modal-close" aria-label="بستن پنجره">×</button>
+            </div>
+            
+            <div class="diagram-modal-body">
+              <!-- Sidebar Navigation -->
+              <div class="diagram-modal-sidebar" role="tablist" aria-label="دسته‌های نمودار">
+                <!-- Populated dynamically via JS -->
+              </div>
+              
+              <!-- Content Area -->
+              <div class="diagram-modal-content">
+                <div class="diagram-modal-search-wrapper">
+                  <input type="text" id="diagram-modal-search" class="rename-modal-input" placeholder="جست‌وجوی نمودار…" />
+                </div>
+                
+                <!-- Diagram Cards Grid -->
+                <div id="diagram-modal-grid" class="diagram-grid" role="listbox" aria-label="الگوهای نمودار">
+                  <!-- Populated dynamically via JS -->
+                </div>
+                <p id="diagram-modal-empty" class="modal-empty" style="display:none;">نموداری پیدا نشد.</p>
+                
+                <!-- Preview Container -->
+                <div class="diagram-modal-preview-section">
+                  <p class="diagram-modal-preview-title">پیش‌نمایش</p>
+                  <div class="diagram-modal-preview-split">
+                    <!-- Left: Code -->
+                    <div class="diagram-preview-code-pane">
+                      <textarea id="diagram-modal-preview-code" readonly class="rename-modal-input diagram-preview-textarea" placeholder="کد نمودار…"></textarea>
+                    </div>
+                    <!-- Right: Visual Preview -->
+                    <div id="diagram-modal-preview" class="diagram-preview-container">
+                      <!-- Populated dynamically with selected template preview -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="diagram-modal-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="diagram-modal-insert" disabled>درج</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GitHub Import Modal -->
+        <div id="github-import-modal" class="reset-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="github-import-title" aria-hidden="true" style="display:none;">
+          <div class="reset-modal-box">
+            <p id="github-import-title" class="reset-modal-message">ورود مارک‌داون از گیت‌هاب</p>
+            <input type="url" id="github-import-url" class="rename-modal-input" placeholder="https://github.com/owner/repo/blob/main/README.md" />
+            <select id="github-import-file-select" class="rename-modal-input" style="display:none;"></select>
+            <div id="github-import-selection-toolbar" class="github-import-selection-toolbar" style="display:none;">
+              <span id="github-import-selected-count" class="github-import-selected-count">۰ انتخاب شده</span>
+              <button type="button" class="reset-modal-btn" id="github-import-select-all">انتخاب همه</button>
+            </div>
+            <div id="github-import-tree" class="github-import-tree" style="display:none;"></div>
+            <p id="github-import-error" class="github-import-error" style="display:none;"></p>
+            <div class="reset-modal-actions">
+              <button class="reset-modal-btn reset-modal-cancel" id="github-import-cancel">انصراف</button>
+              <button class="reset-modal-btn" id="github-import-submit">ورود فایل</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full-screen drag overlay (shown when a file is dragged over the window) -->
+        <div id="drag-overlay" class="drag-overlay" aria-hidden="true">
+            <div class="drag-overlay-inner">
+                <i class="bi bi-cloud-arrow-up drag-overlay-icon"></i>
+                <p class="drag-overlay-text">فایل را اینجا رها کنید</p>
+                <p class="drag-overlay-sub">مارک‌داون برای باز کردن، سایر فایل‌ها برای افزودن به ویرایشگر</p>
+            </div>
+        </div>
+
+        <main class="content-container">
+            <div class="editor-pane is-loading">
+                <div id="line-numbers" class="line-numbers" aria-hidden="true" inert></div>
+                <div id="editor-highlight-layer" class="editor-highlight-layer" aria-hidden="true" tabindex="-1" inert></div>
+                <div class="editor-skeleton" id="editor-skeleton" aria-hidden="true">
+                    <div class="skeleton-placeholder skeleton-title"></div>
+                    <div class="skeleton-placeholder skeleton-line skeleton-w90"></div>
+                    <div class="skeleton-placeholder skeleton-line skeleton-w85"></div>
+                    <div class="skeleton-placeholder skeleton-line skeleton-w60"></div>
+                    
+                    <div class="skeleton-placeholder skeleton-subtitle"></div>
+                    <div class="skeleton-placeholder skeleton-line skeleton-w88"></div>
+                    <div class="skeleton-placeholder skeleton-line skeleton-w92"></div>
+                    <div class="skeleton-placeholder skeleton-line skeleton-w45"></div>
+                </div>
+                <textarea id="markdown-editor" placeholder="متن مارک‌داون را اینجا بنویسید یا بچسبانید…"></textarea>
+                <div class="drop-hint" aria-hidden="true">
+                    <i class="bi bi-cloud-arrow-up me-1"></i>مارک‌داون را برای باز کردن یا فایل دیگری را برای پیوست رها کنید
+                </div>
+            </div>
+            <!-- Resize Divider - Story 1.3 -->
+            <div class="resize-divider" role="separator" aria-orientation="vertical" aria-label="تغییر اندازهٔ بخش‌ها" tabindex="0">
+                <div class="resize-divider-handle"></div>
+            </div>
+            <div class="preview-pane">
+                <div id="markdown-preview" class="markdown-body">
+                    <!-- Initial dynamic article skeleton loader -->
+                    <div class="skeleton-preview-container" id="markdown-preview-skeleton" aria-hidden="true">
+                        <div class="skeleton-placeholder skeleton-title"></div>
+                        <div class="skeleton-placeholder skeleton-line skeleton-w90"></div>
+                        <div class="skeleton-placeholder skeleton-line skeleton-w85"></div>
+                        <div class="skeleton-placeholder skeleton-line skeleton-w60"></div>
+                        
+                        <div class="skeleton-placeholder skeleton-subtitle"></div>
+                        <div class="skeleton-placeholder skeleton-line skeleton-w88"></div>
+                        <div class="skeleton-placeholder skeleton-line skeleton-w92"></div>
+                        <div class="skeleton-placeholder skeleton-line skeleton-w45"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer class="app-footer" id="app-footer" aria-label="پاورقی برنامه">Developed with 💜 by Web Premium</footer>
+    </div>
+
+    <!-- Shared Diagram Viewer Modal -->
+    <div id="mermaid-zoom-modal" role="dialog" aria-modal="true" aria-label="بزرگ‌نمایی نمودار" aria-hidden="true">
+        <div class="mermaid-modal-content">
+            <div class="mermaid-modal-header">
+                <span id="diagram-modal-title">نمایش نمودار</span>
+                <button class="mermaid-modal-close" id="mermaid-modal-close" title="بستن" aria-label="بستن نمودار">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="mermaid-modal-diagram" id="mermaid-modal-diagram"></div>
+            <div class="mermaid-modal-controls">
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-zoom-in" title="بزرگ‌نمایی">
+                    <i class="bi bi-zoom-in"></i> بزرگ‌نمایی
+                </button>
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-zoom-out" title="کوچک‌نمایی">
+                    <i class="bi bi-zoom-out"></i> کوچک‌نمایی
+                </button>
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-zoom-reset" title="بازنشانی اندازه">
+                    <i class="bi bi-arrows-angle-contract"></i> بازنشانی
+                </button>
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-zoom-fit" title="نمایش کامل نمودار">
+                    <i class="bi bi-aspect-ratio"></i> اندازهٔ صفحه
+                </button>
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-copy" title="کپی تصویر">
+                    <i class="bi bi-clipboard-image"></i> کپی
+                </button>
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-download-png" title="دانلود تصویر">
+                    <i class="bi bi-file-image"></i> تصویر
+                </button>
+                <button class="mermaid-toolbar-btn" id="mermaid-modal-download-svg" title="دانلود نسخهٔ برداری">
+                    <i class="bi bi-filetype-svg"></i> برداری
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STL Zoom Modal -->
+    <div id="stl-zoom-modal" role="dialog" aria-modal="true" aria-label="نمایش مدل سه‌بعدی" aria-hidden="true">
+        <div class="stl-modal-content">
+            <div class="stl-modal-header">
+                <span>نمایش مدل سه‌بعدی</span>
+                <button class="stl-modal-close" id="stl-zoom-modal-close" title="بستن" aria-label="بستن مدل سه‌بعدی">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="stl-modal-viewer" id="stl-modal-viewer"></div>
+            <div class="stl-modal-controls">
+                <button class="stl-toolbar-btn" id="stl-modal-btn-solid" title="نمایش توپر">
+                    <i class="bi bi-circle-fill"></i> توپر
+                </button>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-angle" title="نمایش زاویهٔ سطح">
+                    <i class="bi bi-circle-half"></i> زاویهٔ سطح
+                </button>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-wireframe" title="نمایش سیمی">
+                    <i class="bi bi-grid-3x3"></i> سیمی
+                </button>
+                <div class="stl-divider"></div>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-zoom-in" title="بزرگ‌نمایی">
+                    <i class="bi bi-zoom-in"></i> بزرگ‌نمایی
+                </button>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-zoom-out" title="کوچک‌نمایی">
+                    <i class="bi bi-zoom-out"></i> کوچک‌نمایی
+                </button>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-zoom-reset" title="بازنشانی نما">
+                    <i class="bi bi-arrows-angle-contract"></i> بازنشانی
+                </button>
+                <div class="stl-divider"></div>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-copy" title="کپی تصویر">
+                    <i class="bi bi-clipboard-image"></i> کپی
+                </button>
+                <button class="stl-toolbar-btn" id="stl-modal-btn-png" title="دانلود تصویر">
+                    <i class="bi bi-file-image"></i> تصویر
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <textarea id="default-markdown" hidden aria-hidden="true"># دفتر کار من
+
+اینجا می‌توانید با **مارک‌داون** بنویسید و هم‌زمان نتیجه را ببینید.
+
+## شروع سریع
+
+- برای ساخت سند خالی، روی **برگهٔ جدید** بزنید.
+- برای پیوست فایل، آن را داخل ویرایشگر رها کنید یا گیره را بزنید.
+- برای دریافت نسخهٔ سند از دکمهٔ خروجی استفاده کنید.
+
+> هر تغییری که در متن بدهید، در پیش‌نمایش دیده می‌شود.
+
+## برنامه امروز
+
+- [x] نوشتن پیش‌نویس
+- [ ] افزودن پیوست‌ها
+- [ ] ارسال لینک برای هم‌تیمی‌ها
+
+---
+
+## جدول نمونه
+
+| کار | وضعیت |
+| --- | --- |
+| جمع‌آوری منابع | انجام شد |
+| بازخوانی متن | در حال انجام |
+
+## نکته
+
+برای ویرایش این نمونه، متن را در ویرایشگر تغییر دهید. با دکمهٔ جست‌وجو می‌توانید یک واژه را در سراسر سند جایگزین کنید.
+</textarea>
+
+    <script src="vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+    <!-- Screen reader dynamic accessibility announcer -->
+    <div id="app-accessibility-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

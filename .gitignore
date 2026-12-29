@@ -1,0 +1,14 @@
+/api/panel-local.php
+/share-storage/*
+!/share-storage/.htaccess
+/uploads/
+.env
+.env.*
+*.sqlite*
+*.log
+*.zip
+*.pem
+*.key
+node_modules/
+.DS_Store
+Thumbs.db
