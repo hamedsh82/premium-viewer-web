@@ -4,7 +4,9 @@
 
 Premium Viewer is a self-hosted Markdown workspace with a Persian, right-to-left interface. An editor can update a document throughout an event while readers keep the same link and refresh the page content without losing their place.
 
-[Live Boards](#live-boards) · [Analytics](#analytics) · [Installation](#installation) · [Tests](#tests)
+**[Open the live demo](https://hamedsh82.github.io/premium-viewer-web/)** · [Live Boards](#live-boards) · [Analytics](#analytics) · [Installation](#installation) · [Tests](#tests)
+
+The browser demo opens with a water chemistry lesson. Edit the Markdown to see equations and charts update. Uploads, shared boards and the admin panel require the PHP installation.
 
 ![Carbonate equilibria in split view with a reaction diagram, equations and a worked pH example](docs/images/science-editor.png)
 
